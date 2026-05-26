@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block Blast Stable</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:#0f172a;
+  font-family:Arial,sans-serif;
+  color:white;
+  min-height:100vh;
+  padding:15px;
+  overflow-y:auto;
+}
+
+.game{
+  width:520px;
+  max-width:100%;
+  margin:auto;
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+
+.title{
+  font-size:34px;
+  font-weight:bold;
+}
+
+.scoreWrap{
+  display:flex;
+  gap:10px;
+}
+
+.scoreBox{
+  background:#1e293b;
+  padding:10px 18px;
+  border-radius:18px;
+  text-align:center;
+  min-width:90px;
+}
+
+#board{
+  background:#1e293b;
+  padding:10px;
+  border-radius:24px;
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  gap:5px;
+}
+
+.cell{
+  aspect-ratio:1;
+  background:#334155;
+  border-radius:10px;
+  transition:.1s;
+}
+
+.cell.preview{
+  background:#67e8f9;
+  transform:scale(.92);
+}
+
+.cell.filled{
+  background:linear-gradient(
+    180deg,
+    #8ff7ff,
+    #22d3ee
+  );
+  box-shadow:
+    0 0 10px #22d3ee,
+    inset 0 2px 4px rgba(255,255,255,.7);
+}
+
+#pieces{
+  margin-top:25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  min-height:150px;
+  gap:10px;
+}
+
+.piece{
+  position:relative;
+  cursor:grab;
+  touch-action:none;
+}
+
+.block{
+  width:26px;
+  height:26px;
+  position:absolute;
+  border-radius:7px;
+  background:linear-gradient(
+    180deg,
+    #a5f3fc,
+    #22d3ee
+  );
+  box-shadow:
+    0 0 8px #22d3ee;
+}
+
+.comboText{
+  position:fixed;
+  left:50%;
+  top:90px;
+  transform:translateX(-50%);
+  font-size:42px;
+  font-weight:bold;
+  color:#67e8f9;
+  animation:combo .6s forwards;
+  pointer-events:none;
+  z-index:9999;
+}
+
+@keyframes combo{
+
+  0%{
+    opacity:0;
+    transform:
+      translateX(-50%)
+      scale(.5);
+  }
+
+  30%{
+    opacity:1;
+    transform:
+      translateX(-50%)
+      scale(1.2);
+  }
+
+  100%{
+    opacity:0;
+    transform:
+      translateX(-50%)
+      translateY(-40px);
+  }
+
+}
+
+.explode{
+  animation:explode .25s forwards;
+}
+
+@keyframes explode{
+
+  0%{
+    transform:scale(1);
+    opacity:1;
+  }
+
+  100%{
+    transform:scale(0);
+    opacity:0;
+  }
+
+}
+
+#gameOver{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.7);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.hidden{
+  display:none !important;
+}
+
+.popup{
+  background:#1e293b;
+  padding:30px;
+  border-radius:24px;
+  width:300px;
+  text-align:center;
+}
+
+button{
+  width:100%;
+  margin-top:15px;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  background:#22d3ee;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+</style>
+</head>
+<body>
+
+<div class="game">
+
+<div class="top">
+
+<div class="title">
+BLOCK BLAST
+</div>
+
+<div class="scoreWrap">
+
+<div class="scoreBox">
+<div>SCORE</div>
+<h2 id="score">0</h2>
+</div>
+
+<div class="scoreBox">
+<div>BEST</div>
+<h2 id="best">0</h2>
+</div>
+
+</div>
+
+</div>
+
+<div id="board"></div>
+
+<div id="pieces"></div>
+
+</div>
+
+<div id="gameOver" class="hidden">
+
+<div class="popup">
+
+<h1>GAME OVER</h1>
+
+<button onclick="restartGame()">
+PLAY AGAIN
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const SIZE=8
+
+const board=
+document.getElementById("board")
+
+const piecesDiv=
+document.getElementById("pieces")
+
+const scoreText=
+document.getElementById("score")
+
+const bestText=
+document.getElementById("best")
+
+const gameOver=
+document.getElementById("gameOver")
+
+let score=0
+let combo=0
+
+let best=
+localStorage.getItem("best") || 0
+
+bestText.innerText=best
+
+let grid=[]
+
+const shapes=[
+
+[[1]],
+
+[[1,1]],
+[[1,1,1]],
+[[1,1,1,1]],
+[[1,1,1,1,1]],
+
+[[1],[1]],
+[[1],[1],[1]],
+[[1],[1],[1],[1]],
+[[1],[1],[1],[1],[1]],
+
+[[1,1],[1,1]],
+
+[[1,1,1],
+ [1,1,1]],
+
+[[1,1,1],
+ [1,1,1],
+ [1,1,1]],
+
+[[1,0],
+ [1,1]],
+
+[[0,1],
+ [1,1]]
+
+]
+
+function initBoard(){
+
+  board.innerHTML=""
+  grid=[]
+
+  for(let r=0;r<SIZE;r++){
+
+    grid[r]=[]
+
+    for(let c=0;c<SIZE;c++){
+
+      grid[r][c]=0
+
+      const cell=
+      document.createElement("div")
+
+      cell.className="cell"
+
+      cell.dataset.row=r
+      cell.dataset.col=c
+
+      board.appendChild(cell)
+
+    }
+
+  }
+
+}
+
+function renderBoard(){
+
+  document
+  .querySelectorAll(".cell")
+  .forEach(cell=>{
+
+    const r=
+    Number(cell.dataset.row)
+
+    const c=
+    Number(cell.dataset.col)
+
+    cell.classList.remove(
+      "filled"
+    )
+
+    if(grid[r][c]){
+
+      cell.classList.add(
+        "filled"
+      )
+
+    }
+
+  })
+
+}
+
+function canPlace(row,col,shape){
+
+  for(let r=0;r<shape.length;r++){
+
+    for(let c=0;c<shape[r].length;c++){
+
+      if(shape[r][c]){
+
+        const nr=row+r
+        const nc=col+c
+
+        if(
+          nr<0 ||
+          nc<0 ||
+          nr>=SIZE ||
+          nc>=SIZE
+        ){
+          return false
+        }
+
+        if(grid[nr][nc]){
+          return false
+        }
+
+      }
+
+    }
+
+  }
+
+  return true
+
+}
+
+function getShape(){
+
+  const possible=[]
+
+  shapes.forEach(shape=>{
+
+    let ok=false
+
+    for(let r=0;r<SIZE;r++){
+
+      for(let c=0;c<SIZE;c++){
+
+        if(canPlace(r,c,shape)){
+          ok=true
+        }
+
+      }
+
+    }
+
+    if(ok){
+      possible.push(shape)
+    }
+
+  })
+
+  return possible[
+    Math.floor(Math.random()*possible.length)
+  ]
+
+}
+
+function createPieces(){
+
+  piecesDiv.innerHTML=""
+
+  for(let i=0;i<3;i++){
+
+    createPiece()
+
+  }
+
+}
+
+function createPiece(){
+
+  const shape=getShape()
+
+  const piece=
+  document.createElement("div")
+
+  piece.className="piece"
+
+  piece.shape=shape
+
+  const rows=shape.length
+  const cols=shape[0].length
+
+  piece.style.width=
+  (cols*28)+"px"
+
+  piece.style.height=
+  (rows*28)+"px"
+
+  shape.forEach((row,r)=>{
+
+    row.forEach((v,c)=>{
+
+      if(v){
+
+        const block=
+        document.createElement("div")
+
+        block.className="block"
+
+        block.style.left=
+        (c*28)+"px"
+
+        block.style.top=
+        (r*28)+"px"
+
+        piece.appendChild(block)
+
+      }
+
+    })
+
+  })
+
+  enableDrag(piece)
+
+  piecesDiv.appendChild(piece)
+
+}
+
+function clearPreview(){
+
+  document
+  .querySelectorAll(".cell")
+  .forEach(cell=>{
+
+    cell.classList.remove(
+      "preview"
+    )
+
+  })
+
+}
+
+function showPreview(row,col,shape){
+
+  clearPreview()
+
+  if(!canPlace(row,col,shape)){
+    return
+  }
+
+  shape.forEach((rArr,r)=>{
+
+    rArr.forEach((v,c)=>{
+
+      if(v){
+
+        const rr=row+r
+        const cc=col+c
+
+        const cell=
+        document.querySelector(
+          `.cell[data-row="${rr}"][data-col="${cc}"]`
+        )
+
+        if(cell){
+
+          cell.classList.add(
+            "preview"
+          )
+
+        }
+
+      }
+
+    })
+
+  })
+
+}
+
+function enableDrag(piece){
+
+  piece.addEventListener(
+    "pointerdown",
+    e=>{
+
+      e.preventDefault()
+
+      const shape=piece.shape
+
+      const rect=
+      piece.getBoundingClientRect()
+
+      const offsetX=
+      e.clientX-rect.left
+
+      const offsetY=
+      e.clientY-rect.top
+
+      piece.style.position="fixed"
+      piece.style.zIndex=999
+      piece.style.pointerEvents="none"
+
+      move(e)
+
+      function move(ev){
+
+        piece.style.left=
+        (ev.clientX-offsetX)+"px"
+
+        piece.style.top=
+        (ev.clientY-offsetY)+"px"
+
+        const boardRect=
+        board.getBoundingClientRect()
+
+        const cellSize=
+        boardRect.width/SIZE
+
+        const col=Math.round(
+          (
+            ev.clientX
+            -boardRect.left
+            -offsetX
+          )/cellSize
+        )
+
+        const row=Math.round(
+          (
+            ev.clientY
+            -boardRect.top
+            -offsetY
+          )/cellSize
+        )
+
+        showPreview(
+          row,
+          col,
+          shape
+        )
+
+      }
+
+      window.addEventListener(
+        "pointermove",
+        move
+      )
+
+      window.addEventListener(
+        "pointerup",
+        drop
+      )
+
+      function drop(ev){
+
+        clearPreview()
+
+        const boardRect=
+        board.getBoundingClientRect()
+
+        const cellSize=
+        boardRect.width/SIZE
+
+        const col=Math.round(
+          (
+            ev.clientX
+            -boardRect.left
+            -offsetX
+          )/cellSize
+        )
+
+        const row=Math.round(
+          (
+            ev.clientY
+            -boardRect.top
+            -offsetY
+          )/cellSize
+        )
+
+        const placed=
+        placeShape(
+          row,
+          col,
+          shape
+        )
+
+        if(placed){
+
+          piece.remove()
+
+          if(
+            document
+            .querySelectorAll(".piece")
+            .length===0
+          ){
+
+            createPieces()
+
+          }
+
+        }else{
+
+          piece.style.position=
+          "relative"
+
+          piece.style.left="0px"
+          piece.style.top="0px"
+
+          piece.style.pointerEvents=
+          "auto"
+
+        }
+
+        window.removeEventListener(
+          "pointermove",
+          move
+        )
+
+        window.removeEventListener(
+          "pointerup",
+          drop
+        )
+
+      }
+
+    }
+
+  )
+
+}
+
+function placeShape(row,col,shape){
+
+  if(!canPlace(row,col,shape)){
+    return false
+  }
+
+  shape.forEach((rArr,r)=>{
+
+    rArr.forEach((v,c)=>{
+
+      if(v){
+
+        grid[row+r][col+c]=1
+
+      }
+
+    })
+
+  })
+
+  let gained=25
+
+  const cleared=
+  clearLines()
+
+  if(cleared>0){
+
+    combo++
+
+    gained +=
+    cleared*150*combo
+
+    showCombo(combo)
+
+  }else{
+
+    combo=0
+
+  }
+
+  score += gained
+
+  updateScore()
+
+  renderBoard()
+
+  setTimeout(
+    checkGameOver,
+    50
+  )
+
+  return true
+
+}
+
+function clearLines(){
+
+  let cleared=0
+
+  for(let r=0;r<SIZE;r++){
+
+    if(grid[r].every(v=>v===1)){
+
+      cleared++
+
+      for(let c=0;c<SIZE;c++){
+
+        grid[r][c]=0
+      }
+
+    }
+
+  }
+
+  for(let c=0;c<SIZE;c++){
+
+    let full=true
+
+    for(let r=0;r<SIZE;r++){
+
+      if(grid[r][c]===0){
+        full=false
+      }
+
+    }
+
+    if(full){
+
+      cleared++
+
+      for(let r=0;r<SIZE;r++){
+
+        grid[r][c]=0
+      }
+
+    }
+
+  }
+
+  return cleared
+
+}
+
+function showCombo(combo){
+
+  const text=
+  document.createElement("div")
+
+  text.className=
+  "comboText"
+
+  text.innerText=
+  combo>1
+  ? combo+" COMBO!"
+  : "NICE!"
+
+  document.body.appendChild(text)
+
+  setTimeout(()=>{
+
+    text.remove()
+
+  },600)
+
+}
+
+function updateScore(){
+
+  scoreText.innerText=score
+
+  if(score>best){
+
+    best=score
+
+    localStorage.setItem(
+      "best",
+      best
+    )
+
+  }
+
+  bestText.innerText=best
+
+}
+
+function checkGameOver(){
+
+  const pieces=
+  document.querySelectorAll(".piece")
+
+  let possible=false
+
+  pieces.forEach(piece=>{
+
+    const shape=
+    piece.shape
+
+    for(let r=0;r<SIZE;r++){
+
+      for(let c=0;c<SIZE;c++){
+
+        if(canPlace(
+          r,
+          c,
+          shape
+        )){
+          possible=true
+        }
+
+      }
+
+    }
+
+  })
+
+  if(!possible){
+
+    gameOver.classList.remove(
+      "hidden"
+    )
+
+  }
+
+}
+
+function restartGame(){
+
+  location.reload()
+
+}
+
+initBoard()
+renderBoard()
+createPieces()
+
+</script>
+
+</body>
+</html>

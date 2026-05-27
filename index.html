@@ -2,205 +2,463 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Block Blast Stable</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Block Blast Ultimate</title>
 
 <style>
 
 *{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
+margin:0;
+padding:0;
+box-sizing:border-box;
+user-select:none;
+-webkit-user-select:none;
 }
 
 body{
-  background:#0f172a;
-  font-family:Arial,sans-serif;
-  color:white;
-  min-height:100vh;
-  padding:15px;
-  overflow-y:auto;
+
+font-family:Arial,sans-serif;
+
+background:
+linear-gradient(
+180deg,
+#0b1630 0%,
+#102044 45%,
+#0a1430 100%
+);
+
+overflow-x:hidden;
+overflow-y:auto;
+
+touch-action:pan-y;
+
+min-height:100vh;
+
+padding:10px 10px 120px;
+
+color:white;
+
 }
 
 .game{
-  width:520px;
-  max-width:100%;
-  margin:auto;
+
+width:100%;
+max-width:520px;
+
+margin:auto;
+
 }
 
 .top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:18px;
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+margin-bottom:14px;
+
 }
 
 .title{
-  font-size:34px;
-  font-weight:bold;
+
+font-size:34px;
+font-weight:900;
+
+letter-spacing:1px;
+
+text-shadow:
+0 0 18px rgba(34,211,238,.35);
+
 }
 
 .scoreWrap{
-  display:flex;
-  gap:10px;
+
+display:flex;
+gap:10px;
+
 }
 
 .scoreBox{
-  background:#1e293b;
-  padding:10px 18px;
-  border-radius:18px;
-  text-align:center;
-  min-width:90px;
+
+background:
+linear-gradient(
+180deg,
+rgba(30,41,59,.98),
+rgba(15,23,42,.98)
+);
+
+padding:10px 16px;
+
+border-radius:18px;
+
+min-width:95px;
+
+text-align:center;
+
+box-shadow:
+0 10px 25px rgba(0,0,0,.35),
+inset 0 1px 3px rgba(255,255,255,.05);
+
+}
+
+.scoreBox div{
+
+font-size:11px;
+opacity:.7;
+
+}
+
+.scoreBox h2{
+
+margin-top:4px;
+
+font-size:24px;
+
 }
 
 #board{
-  background:#1e293b;
-  padding:10px;
-  border-radius:24px;
-  display:grid;
-  grid-template-columns:repeat(8,1fr);
-  gap:5px;
+
+width:100%;
+
+padding:6px;
+
+display:grid;
+
+grid-template-columns:
+repeat(8,1fr);
+
+gap:4px;
+
+border-radius:28px;
+
+background:
+linear-gradient(
+180deg,
+#1e2c43,
+#182235
+);
+
+box-shadow:
+0 18px 40px rgba(0,0,0,.45),
+inset 0 4px 10px rgba(255,255,255,.05);
+
 }
 
 .cell{
-  aspect-ratio:1;
-  background:#334155;
-  border-radius:10px;
-  transition:.1s;
+
+width:100%;
+aspect-ratio:1;
+
+border-radius:11px;
+
+background:
+linear-gradient(
+180deg,
+#3c4b64,
+#2a394f
+);
+
+box-shadow:
+inset 0 2px 4px rgba(255,255,255,.04);
+
 }
 
 .cell.preview{
-  background:#67e8f9;
-  transform:scale(.92);
+
+transform:
+scale(1.06);
+
+background:
+rgba(255,255,255,.08);
+
+border:
+2px solid rgba(255,255,255,.32);
+
+box-shadow:
+0 0 20px rgba(125,211,252,.35),
+inset 0 0 14px rgba(255,255,255,.12);
+
 }
 
 .cell.filled{
-  background:linear-gradient(
-    180deg,
-    #8ff7ff,
-    #22d3ee
-  );
-  box-shadow:
-    0 0 10px #22d3ee,
-    inset 0 2px 4px rgba(255,255,255,.7);
+
+background:
+linear-gradient(
+180deg,
+#c9fbff 0%,
+#7defff 45%,
+#2fdcff 100%
+);
+
+border:
+1px solid rgba(255,255,255,.30);
+
+box-shadow:
+0 0 18px rgba(34,211,238,.48),
+inset 0 2px 6px rgba(255,255,255,.82),
+inset 0 -2px 5px rgba(0,0,0,.10);
+
 }
 
 #pieces{
-  margin-top:25px;
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  min-height:150px;
-  gap:10px;
+
+margin-top:18px;
+
+display:flex;
+justify-content:space-between;
+align-items:flex-end;
+
+gap:10px;
+
+min-height:150px;
+
+}
+
+.slot{
+
+flex:1;
+
+display:flex;
+justify-content:center;
+align-items:flex-end;
+
+min-height:140px;
+
 }
 
 .piece{
-  position:relative;
-  cursor:grab;
-  touch-action:none;
+
+position:relative;
+
+cursor:grab;
+
+touch-action:none;
+
+transition:none;
+
+}
+
+.piece.dragging{
+
+cursor:grabbing;
+
+transform:
+scale(1.04);
+
+filter:
+drop-shadow(0 14px 24px rgba(0,0,0,.45));
+
 }
 
 .block{
-  width:26px;
-  height:26px;
-  position:absolute;
-  border-radius:7px;
-  background:linear-gradient(
-    180deg,
-    #a5f3fc,
-    #22d3ee
-  );
-  box-shadow:
-    0 0 8px #22d3ee;
+
+position:absolute;
+
+width:100%;
+height:100%;
+
+border-radius:11px;
+
+background:
+linear-gradient(
+180deg,
+#c9fbff 0%,
+#7defff 45%,
+#2fdcff 100%
+);
+
+border:
+1px solid rgba(255,255,255,.30);
+
+box-shadow:
+0 0 22px rgba(34,211,238,.48),
+inset 0 2px 6px rgba(255,255,255,.85),
+inset 0 -2px 5px rgba(0,0,0,.10);
+
 }
 
-.comboText{
-  position:fixed;
-  left:50%;
-  top:90px;
-  transform:translateX(-50%);
-  font-size:42px;
-  font-weight:bold;
-  color:#67e8f9;
-  animation:combo .6s forwards;
-  pointer-events:none;
-  z-index:9999;
+.combo{
+
+position:fixed;
+
+left:50%;
+top:90px;
+
+transform:translateX(-50%);
+
+font-size:40px;
+font-weight:900;
+
+color:#7dd3fc;
+
+z-index:999999;
+
+pointer-events:none;
+
+animation:combo .65s forwards;
+
+text-shadow:
+0 0 20px rgba(34,211,238,.6);
+
 }
 
 @keyframes combo{
 
-  0%{
-    opacity:0;
-    transform:
-      translateX(-50%)
-      scale(.5);
-  }
+0%{
 
-  30%{
-    opacity:1;
-    transform:
-      translateX(-50%)
-      scale(1.2);
-  }
+opacity:0;
 
-  100%{
-    opacity:0;
-    transform:
-      translateX(-50%)
-      translateY(-40px);
-  }
+transform:
+translateX(-50%)
+scale(.5);
 
 }
 
-.explode{
-  animation:explode .25s forwards;
+30%{
+
+opacity:1;
+
+transform:
+translateX(-50%)
+scale(1.15);
+
 }
 
-@keyframes explode{
+100%{
 
-  0%{
-    transform:scale(1);
-    opacity:1;
-  }
+opacity:0;
 
-  100%{
-    transform:scale(0);
-    opacity:0;
-  }
+transform:
+translateX(-50%)
+translateY(-50px);
+
+}
+
+}
+
+.particle{
+
+position:fixed;
+
+width:12px;
+height:12px;
+
+border-radius:50%;
+
+background:#67e8f9;
+
+pointer-events:none;
+
+z-index:999999999;
+
+}
+
+@keyframes particle{
+
+0%{
+
+opacity:1;
+
+transform:
+translate(0,0)
+scale(1);
+
+}
+
+100%{
+
+opacity:0;
+
+transform:
+translate(
+var(--x),
+var(--y)
+)
+scale(0);
+
+}
 
 }
 
 #gameOver{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.7);
-  display:flex;
-  justify-content:center;
-  align-items:center;
+
+position:fixed;
+inset:0;
+
+background:
+rgba(0,0,0,.75);
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+z-index:999999999;
+
 }
 
 .hidden{
-  display:none !important;
+display:none !important;
 }
 
 .popup{
-  background:#1e293b;
-  padding:30px;
-  border-radius:24px;
-  width:300px;
-  text-align:center;
+
+width:300px;
+
+padding:24px;
+
+border-radius:26px;
+
+background:
+linear-gradient(
+180deg,
+#1e293b,
+#111827
+);
+
+text-align:center;
+
+box-shadow:
+0 20px 40px rgba(0,0,0,.45);
+
+}
+
+.popup h1{
+
+font-size:40px;
+
+margin-bottom:10px;
+
 }
 
 button{
-  width:100%;
-  margin-top:15px;
-  padding:14px;
-  border:none;
-  border-radius:14px;
-  background:#22d3ee;
-  font-size:18px;
-  font-weight:bold;
-  cursor:pointer;
+
+width:100%;
+
+margin-top:20px;
+
+border:none;
+
+padding:14px;
+
+border-radius:16px;
+
+font-size:18px;
+font-weight:900;
+
+cursor:pointer;
+
+background:
+linear-gradient(
+180deg,
+#67e8f9,
+#22d3ee
+);
+
+color:#001018;
+
+box-shadow:
+0 10px 20px rgba(34,211,238,.35);
+
 }
 
 </style>
@@ -254,6 +512,7 @@ PLAY AGAIN
 <script>
 
 const SIZE=8
+const GAP=4
 
 const board=
 document.getElementById("board")
@@ -280,6 +539,32 @@ bestText.innerText=best
 
 let grid=[]
 
+const placeSound=
+new Audio(
+"https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"
+)
+
+const clearSound=
+new Audio(
+"https://assets.mixkit.co/active_storage/sfx/270/270-preview.mp3"
+)
+
+const comboSound=
+new Audio(
+"https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3"
+)
+
+const colors=[
+
+["#67e8f9","#22d3ee"],
+["#fde68a","#f59e0b"],
+["#86efac","#22c55e"],
+["#f9a8d4","#ec4899"],
+["#c4b5fd","#8b5cf6"],
+["#fdba74","#f97316"]
+
+]
+
 const shapes=[
 
 [[1]],
@@ -297,597 +582,765 @@ const shapes=[
 [[1,1],[1,1]],
 
 [[1,1,1],
- [1,1,1]],
+[1,1,1]],
 
 [[1,1,1],
- [1,1,1],
- [1,1,1]],
+[1,1,1],
+[1,1,1]],
 
 [[1,0],
- [1,1]],
+[1,1]],
 
 [[0,1],
- [1,1]]
+[1,1]],
+
+[[1,1,1],
+[0,1,0]],
+
+[[1,0,0],
+[1,1,1]],
+
+[[0,0,1],
+[1,1,1]]
 
 ]
 
 function initBoard(){
 
-  board.innerHTML=""
-  grid=[]
+board.innerHTML=""
 
-  for(let r=0;r<SIZE;r++){
+grid=[]
 
-    grid[r]=[]
+for(let r=0;r<SIZE;r++){
 
-    for(let c=0;c<SIZE;c++){
+grid[r]=[]
 
-      grid[r][c]=0
+for(let c=0;c<SIZE;c++){
 
-      const cell=
-      document.createElement("div")
+grid[r][c]=0
 
-      cell.className="cell"
+const cell=
+document.createElement("div")
 
-      cell.dataset.row=r
-      cell.dataset.col=c
+cell.className="cell"
 
-      board.appendChild(cell)
+cell.dataset.row=r
+cell.dataset.col=c
 
-    }
+board.appendChild(cell)
 
-  }
+}
+
+}
 
 }
 
 function renderBoard(){
 
-  document
-  .querySelectorAll(".cell")
-  .forEach(cell=>{
+document
+.querySelectorAll(".cell")
+.forEach(cell=>{
 
-    const r=
-    Number(cell.dataset.row)
+const r=
++cell.dataset.row
 
-    const c=
-    Number(cell.dataset.col)
+const c=
++cell.dataset.col
 
-    cell.classList.remove(
-      "filled"
-    )
+cell.classList.remove(
+"filled"
+)
 
-    if(grid[r][c]){
+cell.style.background=""
+cell.style.boxShadow=""
 
-      cell.classList.add(
-        "filled"
-      )
+if(grid[r][c]){
 
-    }
+cell.classList.add(
+"filled"
+)
 
-  })
+const color=
+grid[r][c]
+
+cell.style.background=
+`linear-gradient(
+180deg,
+${color[0]},
+${color[1]}
+)`
+
+cell.style.boxShadow=
+`
+0 0 18px ${color[1]}88,
+inset 0 2px 6px rgba(255,255,255,.8),
+inset 0 -2px 5px rgba(0,0,0,.12)
+`
+
+}
+
+})
 
 }
 
 function canPlace(row,col,shape){
 
-  for(let r=0;r<shape.length;r++){
+for(let r=0;r<shape.length;r++){
 
-    for(let c=0;c<shape[r].length;c++){
+for(let c=0;c<shape[r].length;c++){
 
-      if(shape[r][c]){
+if(shape[r][c]){
 
-        const nr=row+r
-        const nc=col+c
+const rr=row+r
+const cc=col+c
 
-        if(
-          nr<0 ||
-          nc<0 ||
-          nr>=SIZE ||
-          nc>=SIZE
-        ){
-          return false
-        }
+if(
+rr<0 ||
+cc<0 ||
+rr>=SIZE ||
+cc>=SIZE
+){
+return false
+}
 
-        if(grid[nr][nc]){
-          return false
-        }
+if(grid[rr][cc]){
+return false
+}
 
-      }
+}
 
-    }
+}
 
-  }
+}
 
-  return true
+return true
 
 }
 
 function getShape(){
 
-  const possible=[]
+const possible=
+shapes.filter(shape=>{
 
-  shapes.forEach(shape=>{
+for(let r=0;r<SIZE;r++){
 
-    let ok=false
+for(let c=0;c<SIZE;c++){
 
-    for(let r=0;r<SIZE;r++){
+if(canPlace(r,c,shape)){
 
-      for(let c=0;c<SIZE;c++){
+return true
 
-        if(canPlace(r,c,shape)){
-          ok=true
-        }
+}
 
-      }
+}
 
-    }
+}
 
-    if(ok){
-      possible.push(shape)
-    }
+return false
 
-  })
+})
 
-  return possible[
-    Math.floor(Math.random()*possible.length)
-  ]
+return possible[
+Math.floor(
+Math.random()*possible.length
+)
+]
 
 }
 
 function createPieces(){
 
-  piecesDiv.innerHTML=""
+piecesDiv.innerHTML=""
 
-  for(let i=0;i<3;i++){
+for(let i=0;i<3;i++){
 
-    createPiece()
+const slot=
+document.createElement("div")
 
-  }
+slot.className="slot"
+
+piecesDiv.appendChild(slot)
+
+createPiece(slot)
 
 }
 
-function createPiece(){
+}
 
-  const shape=getShape()
+function createPiece(slot){
 
-  const piece=
-  document.createElement("div")
+const shape=getShape()
 
-  piece.className="piece"
+const color=
+colors[
+Math.floor(
+Math.random()*colors.length
+)
+]
 
-  piece.shape=shape
+const piece=
+document.createElement("div")
 
-  const rows=shape.length
-  const cols=shape[0].length
+piece.className="piece"
 
-  piece.style.width=
-  (cols*28)+"px"
+piece.shape=shape
+piece.color=color
 
-  piece.style.height=
-  (rows*28)+"px"
+const rows=shape.length
+const cols=shape[0].length
 
-  shape.forEach((row,r)=>{
+const boardCell=
+document.querySelector(".cell")
 
-    row.forEach((v,c)=>{
+const cellSize=
+boardCell.getBoundingClientRect().width
+*0.92
 
-      if(v){
+piece.style.width=
+(
+cols*cellSize
++
+(cols-1)*GAP
+)+"px"
 
-        const block=
-        document.createElement("div")
+piece.style.height=
+(
+rows*cellSize
++
+(rows-1)*GAP
+)+"px"
 
-        block.className="block"
+shape.forEach((row,r)=>{
 
-        block.style.left=
-        (c*28)+"px"
+row.forEach((v,c)=>{
 
-        block.style.top=
-        (r*28)+"px"
+if(v){
 
-        piece.appendChild(block)
+const wrap=
+document.createElement("div")
 
-      }
+wrap.style.position=
+"absolute"
 
-    })
+wrap.style.width=
+cellSize+"px"
 
-  })
+wrap.style.height=
+cellSize+"px"
 
-  enableDrag(piece)
+wrap.style.left=
+(
+c*(cellSize+GAP)
+)+"px"
 
-  piecesDiv.appendChild(piece)
+wrap.style.top=
+(
+r*(cellSize+GAP)
+)+"px"
+
+const block=
+document.createElement("div")
+
+block.className="block"
+
+block.style.background=
+`linear-gradient(
+180deg,
+${color[0]},
+${color[1]}
+)`
+
+block.style.boxShadow=
+`
+0 0 18px ${color[1]}88,
+inset 0 2px 6px rgba(255,255,255,.8),
+inset 0 -2px 5px rgba(0,0,0,.12)
+`
+
+wrap.appendChild(block)
+
+piece.appendChild(wrap)
+
+}
+
+})
+
+})
+
+enableDrag(piece)
+
+slot.appendChild(piece)
 
 }
 
 function clearPreview(){
 
-  document
-  .querySelectorAll(".cell")
-  .forEach(cell=>{
+document
+.querySelectorAll(".cell")
+.forEach(cell=>{
 
-    cell.classList.remove(
-      "preview"
-    )
+cell.classList.remove(
+"preview"
+)
 
-  })
+})
+
+}
+
+function findBestFit(shape,x,y){
+
+const boardRect=
+board.getBoundingClientRect()
+
+const cellSize=
+boardRect.width/SIZE
+
+const pieceWidth=
+shape[0].length
+
+const pieceHeight=
+shape.length
+
+const rawCol=
+((x-boardRect.left)/cellSize)
+-(pieceWidth/2)
+
+const rawRow=
+((y-boardRect.top)/cellSize)
+-(pieceHeight/2)
+
+let best=null
+let bestDist=999999
+
+for(let r=-1;r<SIZE;r++){
+
+for(let c=-1;c<SIZE;c++){
+
+if(canPlace(r,c,shape)){
+
+const centerX=
+boardRect.left+
+(c+pieceWidth/2)*cellSize
+
+const centerY=
+boardRect.top+
+(r+pieceHeight/2)*cellSize
+
+const dist=
+Math.hypot(
+x-centerX,
+y-centerY
+)
+
+if(dist<bestDist){
+
+bestDist=dist
+
+best={row:r,col:c}
+
+}
+
+}
+
+}
+
+}
+
+if(bestDist<cellSize*1.15){
+
+return best
+
+}
+
+return{
+
+row:Math.round(rawRow),
+col:Math.round(rawCol)
+
+}
 
 }
 
 function showPreview(row,col,shape){
 
-  clearPreview()
+clearPreview()
 
-  if(!canPlace(row,col,shape)){
-    return
-  }
+if(!canPlace(
+row,
+col,
+shape
+)){
+return
+}
 
-  shape.forEach((rArr,r)=>{
+shape.forEach((rArr,r)=>{
 
-    rArr.forEach((v,c)=>{
+rArr.forEach((v,c)=>{
 
-      if(v){
+if(v){
 
-        const rr=row+r
-        const cc=col+c
+const rr=row+r
+const cc=col+c
 
-        const cell=
-        document.querySelector(
-          `.cell[data-row="${rr}"][data-col="${cc}"]`
-        )
+const cell=
+document.querySelector(
+`.cell[data-row="${rr}"][data-col="${cc}"]`
+)
 
-        if(cell){
+if(cell){
 
-          cell.classList.add(
-            "preview"
-          )
+cell.classList.add(
+"preview"
+)
 
-        }
+}
 
-      }
+}
 
-    })
+})
 
-  })
+})
 
 }
 
 function enableDrag(piece){
 
-  piece.addEventListener(
-    "pointerdown",
-    e=>{
+piece.addEventListener(
+"pointerdown",
+startDrag
+)
 
-      e.preventDefault()
+function startDrag(e){
 
-      const shape=piece.shape
+e.preventDefault()
 
-      const rect=
-      piece.getBoundingClientRect()
+const rect=
+piece.getBoundingClientRect()
 
-      const offsetX=
-      e.clientX-rect.left
+const shiftX=
+e.clientX-rect.left
 
-      const offsetY=
-      e.clientY-rect.top
+const shiftY=
+e.clientY-rect.top
 
-      piece.style.position="fixed"
-      piece.style.zIndex=999
-      piece.style.pointerEvents="none"
+const startX=rect.left
+const startY=rect.top
 
-      move(e)
+piece.classList.add(
+"dragging"
+)
 
-      function move(ev){
+piece.style.position=
+"fixed"
 
-        piece.style.left=
-        (ev.clientX-offsetX)+"px"
+piece.style.zIndex=
+"999999"
 
-        piece.style.top=
-        (ev.clientY-offsetY)+"px"
+piece.style.pointerEvents=
+"none"
 
-        const boardRect=
-        board.getBoundingClientRect()
+move(e)
 
-        const cellSize=
-        boardRect.width/SIZE
+function move(ev){
 
-        const col=Math.round(
-          (
-            ev.clientX
-            -boardRect.left
-            -offsetX
-          )/cellSize
-        )
+piece.style.left=
+(
+ev.clientX-shiftX
+)+"px"
 
-        const row=Math.round(
-          (
-            ev.clientY
-            -boardRect.top
-            -offsetY
-          )/cellSize
-        )
+piece.style.top=
+(
+ev.clientY-shiftY
+)+"px"
 
-        showPreview(
-          row,
-          col,
-          shape
-        )
+const fit=
+findBestFit(
+piece.shape,
+ev.clientX,
+ev.clientY
+)
 
-      }
-
-      window.addEventListener(
-        "pointermove",
-        move
-      )
-
-      window.addEventListener(
-        "pointerup",
-        drop
-      )
-
-      function drop(ev){
-
-        clearPreview()
-
-        const boardRect=
-        board.getBoundingClientRect()
-
-        const cellSize=
-        boardRect.width/SIZE
-
-        const col=Math.round(
-          (
-            ev.clientX
-            -boardRect.left
-            -offsetX
-          )/cellSize
-        )
-
-        const row=Math.round(
-          (
-            ev.clientY
-            -boardRect.top
-            -offsetY
-          )/cellSize
-        )
-
-        const placed=
-        placeShape(
-          row,
-          col,
-          shape
-        )
-
-        if(placed){
-
-          piece.remove()
-
-          if(
-            document
-            .querySelectorAll(".piece")
-            .length===0
-          ){
-
-            createPieces()
-
-          }
-
-        }else{
-
-          piece.style.position=
-          "relative"
-
-          piece.style.left="0px"
-          piece.style.top="0px"
-
-          piece.style.pointerEvents=
-          "auto"
-
-        }
-
-        window.removeEventListener(
-          "pointermove",
-          move
-        )
-
-        window.removeEventListener(
-          "pointerup",
-          drop
-        )
-
-      }
-
-    }
-
-  )
+showPreview(
+fit.row,
+fit.col,
+piece.shape
+)
 
 }
 
-function placeShape(row,col,shape){
+function end(ev){
 
-  if(!canPlace(row,col,shape)){
-    return false
-  }
+clearPreview()
 
-  shape.forEach((rArr,r)=>{
+const fit=
+findBestFit(
+piece.shape,
+ev.clientX,
+ev.clientY
+)
 
-    rArr.forEach((v,c)=>{
+const placed=
+placeShape(
+fit.row,
+fit.col,
+piece.shape,
+piece.color
+)
 
-      if(v){
+if(placed){
 
-        grid[row+r][col+c]=1
+piece.remove()
 
-      }
+if(
+document
+.querySelectorAll(".piece")
+.length===0
+){
 
-    })
+createPieces()
 
-  })
+}
 
-  let gained=25
+}else{
 
-  const cleared=
-  clearLines()
+piece.style.transition=
+".12s"
 
-  if(cleared>0){
+piece.style.left=
+startX+"px"
 
-    combo++
+piece.style.top=
+startY+"px"
 
-    gained +=
-    cleared*150*combo
+setTimeout(()=>{
 
-    showCombo(combo)
+piece.style.position=
+"relative"
 
-  }else{
+piece.style.left="0px"
+piece.style.top="0px"
 
-    combo=0
+piece.style.pointerEvents=
+"auto"
 
-  }
+piece.classList.remove(
+"dragging"
+)
 
-  score += gained
+},120)
 
-  updateScore()
+}
 
-  renderBoard()
+window.removeEventListener(
+"pointermove",
+move
+)
 
-  setTimeout(
-    checkGameOver,
-    50
-  )
+window.removeEventListener(
+"pointerup",
+end
+)
 
-  return true
+}
+
+window.addEventListener(
+"pointermove",
+move
+)
+
+window.addEventListener(
+"pointerup",
+end
+)
+
+}
+
+}
+
+function placeShape(row,col,shape,color){
+
+if(!canPlace(
+row,
+col,
+shape
+)){
+return false
+}
+
+shape.forEach((rArr,r)=>{
+
+rArr.forEach((v,c)=>{
+
+if(v){
+
+grid[row+r][col+c]=color
+
+}
+
+})
+
+})
+
+score += 25
+
+clearLines()
+
+updateScore()
+
+renderBoard()
+
+setTimeout(
+checkGameOver,
+50
+)
+
+return true
 
 }
 
 function clearLines(){
 
-  let cleared=0
+let lines=[]
 
-  for(let r=0;r<SIZE;r++){
+for(let r=0;r<SIZE;r++){
 
-    if(grid[r].every(v=>v===1)){
+if(grid[r].every(v=>v)){
 
-      cleared++
-
-      for(let c=0;c<SIZE;c++){
-
-        grid[r][c]=0
-      }
-
-    }
-
-  }
-
-  for(let c=0;c<SIZE;c++){
-
-    let full=true
-
-    for(let r=0;r<SIZE;r++){
-
-      if(grid[r][c]===0){
-        full=false
-      }
-
-    }
-
-    if(full){
-
-      cleared++
-
-      for(let r=0;r<SIZE;r++){
-
-        grid[r][c]=0
-      }
-
-    }
-
-  }
-
-  return cleared
+lines.push({
+type:"row",
+index:r
+})
 
 }
 
-function showCombo(combo){
+}
 
-  const text=
-  document.createElement("div")
+for(let c=0;c<SIZE;c++){
 
-  text.className=
-  "comboText"
+let full=true
 
-  text.innerText=
-  combo>1
-  ? combo+" COMBO!"
-  : "NICE!"
+for(let r=0;r<SIZE;r++){
 
-  document.body.appendChild(text)
+if(!grid[r][c]){
 
-  setTimeout(()=>{
+full=false
 
-    text.remove()
+}
 
-  },600)
+}
+
+if(full){
+
+lines.push({
+type:"col",
+index:c
+})
+
+}
+
+}
+
+if(lines.length){
+
+combo++
+
+score +=
+lines.length*150*combo
+
+lines.forEach(line=>{
+
+if(line.type==="row"){
+
+for(let c=0;c<SIZE;c++){
+
+grid[line.index][c]=0
+
+}
+
+}else{
+
+for(let r=0;r<SIZE;r++){
+
+grid[r][line.index]=0
+
+}
+
+}
+
+})
+
+}else{
+
+combo=0
+
+}
 
 }
 
 function updateScore(){
 
-  scoreText.innerText=score
+scoreText.innerText=score
 
-  if(score>best){
+if(score>best){
 
-    best=score
+best=score
 
-    localStorage.setItem(
-      "best",
-      best
-    )
+localStorage.setItem(
+"best",
+best
+)
 
-  }
+}
 
-  bestText.innerText=best
+bestText.innerText=best
 
 }
 
 function checkGameOver(){
 
-  const pieces=
-  document.querySelectorAll(".piece")
+const pieces=
+document.querySelectorAll(".piece")
 
-  let possible=false
+let possible=false
 
-  pieces.forEach(piece=>{
+pieces.forEach(piece=>{
 
-    const shape=
-    piece.shape
+const shape=
+piece.shape
 
-    for(let r=0;r<SIZE;r++){
+for(let r=0;r<SIZE;r++){
 
-      for(let c=0;c<SIZE;c++){
+for(let c=0;c<SIZE;c++){
 
-        if(canPlace(
-          r,
-          c,
-          shape
-        )){
-          possible=true
-        }
+if(canPlace(
+r,
+c,
+shape
+)){
 
-      }
+possible=true
 
-    }
+}
 
-  })
+}
 
-  if(!possible){
+}
 
-    gameOver.classList.remove(
-      "hidden"
-    )
+})
 
-  }
+if(!possible){
+
+gameOver.classList.remove(
+"hidden"
+)
+
+}
 
 }
 
 function restartGame(){
 
-  location.reload()
+location.reload()
 
 }
 
